@@ -6,10 +6,11 @@
   try { state = JSON.parse($persistentStore.read(store) || "{}"); } catch (_) {}
   if (typeof $response === "undefined") {
     const lines = state.bill ? [
-      "账期  " + state.bill.month.slice(0, 4) + "-" + state.bill.month.slice(4),
-      "用水量  " + state.bill.usage + " m³    总金额  ¥" + Number(state.bill.cost).toFixed(2)
+      "账期：" + state.bill.month.slice(0, 4) + "-" + state.bill.month.slice(4),
+      "用水量：" + state.bill.usage + " m³",
+      "总金额：¥" + Number(state.bill.cost).toFixed(2)
     ] : [];
-    lines.push("HA 同步  " + (configured ? state.status || "等待打开清单" : "请先配置模块"));
+    lines.push("HA 同步：" + (configured ? state.status || "等待打开清单" : "请先配置模块"));
     return $done({title: "滨江水费", content: lines.join("\n"), icon: "drop.fill"});
   }
   if (!configured || $request.url.split("huhao=").pop() !== account) return $done({});
@@ -37,6 +38,7 @@
       body: JSON.stringify({bills}), timeout: 10
     }, (error, response, body) => {
       if (error || !response) return finish("失败 · 连接 HA 失败");
+      if (Number(response.status) === 404) return finish("失败 · 同步入口 404");
       if (Number(response.status) !== 200) return finish("失败 · HTTP " + response.status);
       let ack;
       try { ack = JSON.parse(body); } catch (_) {}
