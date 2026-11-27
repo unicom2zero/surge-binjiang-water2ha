@@ -32,11 +32,11 @@
     }
     state.bill = bills.reduce((a, b) => a.month > b.month ? a : b);
     $httpClient.post({
-      url: receiver.replace(/\/$/, "") + "/bills",
-      headers: {"Content-Type": "application/json", Authorization: "Bearer " + key},
+      url: receiver.replace(/\/$/, "") + "/api/webhook/surge-sync",
+      headers: {"Content-Type": "application/json", "X-Surge-Module": "binjiang_water", Authorization: "Bearer " + key},
       body: JSON.stringify({bills}), timeout: 10
     }, (error, response, body) => {
-      if (error || !response) return finish("失败 · 连接 NAS 失败");
+      if (error || !response) return finish("失败 · 连接 HA 失败");
       if (Number(response.status) !== 200) return finish("失败 · HTTP " + response.status);
       let ack;
       try { ack = JSON.parse(body); } catch (_) {}
