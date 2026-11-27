@@ -11,6 +11,7 @@
       "总金额：¥" + Number(state.bill.cost).toFixed(2)
     ] : [];
     lines.push("HA 同步：" + (configured ? state.status || "等待打开清单" : "请先配置模块"));
+    lines.push("最近同步：" + (state.lastSync || "暂无记录"));
     return $done({title: "滨江水费", content: lines.join("\n"), icon: "drop.fill"});
   }
   if (!configured || $request.url.split("huhao=").pop() !== account) return $done({});
@@ -45,6 +46,7 @@
       if (ack?.verified !== bills.length || !Number.isInteger(ack.changed) || ack.changed < 0 || ack.changed > bills.length) {
         return finish("失败 · 未收到 HA 核对结果");
       }
+      state.lastSync = new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 19).replace("T", " ");
       finish(ack.changed ? "成功 · 已更新" : "成功 · 账单已一致");
     });
   } catch (_) {
